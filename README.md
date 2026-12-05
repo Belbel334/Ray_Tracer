@@ -1,0 +1,21 @@
+# Ray_Tracer
+a simple ray_tracer written in C++ and GLSL
+
+<img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/20e263b0-4579-4246-a9e2-fc60e0cfdfaa" />
+
+## Features & To-Do (for now)
+- [x] Ray-spheres and ray-discs
+- [x] Lighting
+- [x] Shadows (Monte Carlo)
+- [ ] Multiple light sources
+- [ ] Reflections, Materials
+- [ ] Procedural Textures
+- [ ] Mesh Loading (BVH)
+- [ ] Volumetric Fog/Clouds
+
+## Image gallery
+
+
+| Rings interacting| just a shot i like |
+| :---: | :---: |
+| <img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/b12b0cad-82b3-4e86-a154-eeb216812e22" /> | <img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/5641873e-1af6-4e2c-abd2-0c539cd22470" /> |
