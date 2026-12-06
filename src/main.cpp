@@ -26,6 +26,41 @@ struct DiscData {
   float r, g, b, lightStrength;
 };
 
+vector<SphereData> spheres;
+vector<DiscData> discs;
+const string ScenePath =
+    "scenes/testscene.rtscene"; // this chooses what scene loads with a cool
+                                // sounding file extension
+                                // don't need to recompile for every tiny change
+void loadScene(const string &filePath, vector<SphereData> &spheres,
+               vector<DiscData> &discs) {
+  ifstream file(filePath);
+  if (!file.is_open()) {
+    cout << "Failed to open scene file: " << filePath << endl;
+  }
+  string line;
+  while (getline(file, line)) {
+    if (line.empty() || line[0] == '#')
+      continue;
+    char type;
+    type = line[0];
+    line = line.substr(1);
+    istringstream iss(line);
+    if (type == 'S') {
+      SphereData s{};
+      iss >> s.cx >> s.cy >> s.cz >> s.radius >> s.r >> s.g >> s.b >>
+          s.lightStrength;
+      spheres.push_back(s);
+    } else if (type == 'D') {
+      DiscData d{};
+      iss >> d.cx >> d.cy >> d.cz >> d.e >> d.w >> d.h >> d.l >> d.p >> d.r >>
+          d.g >> d.b >> d.lightStrength;
+      // cout << "added: " << d.cx << d.cy << " something" << endl;
+      discs.push_back(d);
+    }
+  }
+}
+
 const char *fragmentShaderSourcePath = "shaders/shader.frag"; // paths to
                                                               // shaders
 const char *vertexShaderSourcePath = "shaders/shader.vert";
@@ -127,6 +162,7 @@ void mouse_callback(GLFWwindow *window, double xposIn, double yposIn) {
   cameraFront = glm::normalize(front);
 }
 int main() {
+  loadScene(ScenePath, spheres, discs);
 
   glfwInit();
   glfwWindowHint(
@@ -187,17 +223,7 @@ int main() {
       shaderProgram, "uCameraPos"); // same thing for camera
 
   // clang-format off
-  vector<SphereData> spheres = { //all info on spheres, i should probably refit this to shapes later
-	// Cx,   Cy,   Cz,     R,     r,   g,     b,   p
-	  {280.0f, 3.0f, -4.0f, 10.0f, 1.0f, 1.0f, 0.0f, 1000.0f},
-	  {5.0f, 1.0f, -2.0f, 2.5f, 0.0f, 0.0f, 0.75f, 1.0f},
-	  {9.0f, 1.9f, -2.4f, .7f, 0.5f, 0.5f, 0.5f, 1.0f},
-  };
-  vector<DiscData> discs = {
-	  // Cx,  Cy,     Cz,  Empty,  w,      h,    l,     p       r,     g,     b,   light
-	  {5.0f, 0.0f, -2.0f, 9.0f,  90.0f, 190.0f,  90.0f, 12.0f, 0.5f, 0.0f, 0.3f, 1.0f},
-	  {5.0f, 0.0f, -2.0f,  12.0f,  90.0f, 190.0f,  90.0f, 15.0f, 0.7f, 0.0f, 0.4f, 1.0f}
-  };
+
 
   GLuint ssbo;
   glGenBuffers(1 , &ssbo);

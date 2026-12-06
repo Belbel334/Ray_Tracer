@@ -12,6 +12,7 @@ God save your soul
 - [x] Ray-spheres and ray-discs
 - [x] Lighting
 - [x] Shadows (Monte Carlo)
+- [x] Scene files
 - [ ] Multiple light sources
 - [ ] Reflections, Materials
 - [ ] Procedural Textures

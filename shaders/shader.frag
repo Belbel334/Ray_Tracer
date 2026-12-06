@@ -128,7 +128,7 @@ void main() {
 	vec3 tangent=normalize(cross(f,lightDir))*spheres[0].center_radius.w;
 	vec3 bitangent=cross(lightDir,tangent);
 	float shadowfac=0.0f;
-	for (int s = 0; s < 32; s++) {
+	for (int s = 0; s < 16; s++) {
 		bool hit = false;
 		float r=sqrt((float(s) + 0.5) /12);
 		float theta = float(s) * 2.39996 + rnd * 6.28318;
@@ -155,7 +155,7 @@ void main() {
 			shadowfac++;
 		}
 	}
-	shadowfac = shadowfac/32; //dezelfde variable hergebruiken voor een ander nut! hoe efficient
+	shadowfac = shadowfac/16; //dezelfde variable hergebruiken voor een ander nut! hoe efficient
 	//sourceLight=pixelC*vec3(selfLight);
 	brightness=max(dot(normal, lightDir), 0.05);
 
