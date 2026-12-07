@@ -13,7 +13,7 @@ God save your soul
 - [x] Lighting
 - [x] Shadows (Monte Carlo)
 - [x] Scene files
-- [ ] Multiple light sources
+- [x] Multiple light sources
 - [ ] Reflections, Materials
 - [ ] Procedural Textures
 - [ ] Mesh Loading (BVH)

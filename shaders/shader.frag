@@ -100,38 +100,72 @@ void main() {
 			hitPos=ro + rd * closestT;
 			normal=normalize((hitPos-spheres[i].center_radius.xyz));
 			shadowstart=hitPos+ normal * 0.001;
-			vec2 st = hitPos.xy / hitPos.z;
-    			float rnd = random(st);
-			vec3 f=vec3(1,0,0);
-			if (spheres[i].color_light.w <= 1.1f){
-				lightDir=vec3(1,1,1);
-			} else {
-				lightDir += normalize(spheres[i].center_radius.xyz - hitPos);
-				vec3 tangent=normalize(cross(f,lightDir))*spheres[i].center_radius.w;
-				vec3 bitangent=cross(lightDir,tangent);
-				distanceSource=length(spheres[i].center_radius.xyz-hitPos);
-				for (int s = 0; s< 16; s++) {
-					bool hit = false;
-					float r=sqrt((float(s) + 0.5) /12);
-					float theta = float(s) * 2.39996 + rnd * 6.28318;
-					vec3 targetPoint= spheres[i].center_radius.xyz + tangent * (cos(theta) * r) + bitangent * (sin(theta) * r);
-					vec3 sampleDir = normalize(targetPoint - shadowstart);
-					for (int j=0; j<spheres.length(); j++) {
-						float newT=HitSphere(spheres[j],shadowstart,sampleDir);
-						//normal=normalize((hitPos-spheres[j].center_radius.xyz));	
-						if (newT<distanceSource && newT > 0.0f && spheres[j].color_light.w < 1.1f){
-							hit=true;
-							break;
-						}
-						if (!hit&&dot(normal, sampleDir) > 0.0){
-							shadowfac++;
-						}
+		}
+	}
+	for (int i=0; i<discs.length(); i++){
+		float t= hitDisc(discs[i], ro, rd);
+		if(t>0.0 && t<closestT){
+			closestT=t;
+			pixelC=discs[i].color_light.rgb;
+			light=vec3(discs[i].color_light.w);
+			sourceLight=pixelC*vec3(light);
+
+			hitPos= ro+rd*closestT;
+			normal=normalize(hitPos-discs[i].center_empty.xyz)+vec3(1.0);
+			lightDir=normalize(spheres[0].center_radius.xyz - hitPos);
+			shadowstart=hitPos+ normal * 0.001;
+
+		}
+	}
+	if (closestT >= 10000.0) { FragColor = vec4(0.0); return; }
+	if (light.x > 1.1) { FragColor = vec4(pixelC, 1.0); return; }
+	float numLight=0.0f;
+	int samples = 64;
+	for (int k = 0; k < spheres.length(); k++) {
+		vec2 st = hitPos.xy / hitPos.z;
+    		float rnd = random(st);
+		vec3 f=vec3(1,0,0);
+		if (spheres[k].color_light.w <= 1.1f){
+			continue;
+		} else {
+			lightDir = normalize(spheres[k].center_radius.xyz - hitPos);
+			vec3 tangent=normalize(cross(f,lightDir)) * spheres[k].center_radius.w ;
+			vec3 bitangent=cross(lightDir,tangent);
+			distanceSource=length(spheres[k].center_radius.xyz-hitPos);
+			numLight++;
+			for (int s = 0; s<samples; s++) {
+				bool hit = false;
+				float r=sqrt((float(s) + 0.5) /float(samples));
+				float theta = float(s) * 2.39996 + rnd * 6.28318;
+				vec3 targetPoint= spheres[k].center_radius.xyz + tangent * (cos(theta) * r) + bitangent * (sin(theta) * r);
+				vec3 sampleDir = normalize(targetPoint - shadowstart);
+				for (int j=0; j<spheres.length(); j++) {
+					float newT=HitSphere(spheres[j],shadowstart,sampleDir);
+					if (newT<distanceSource && newT > 0.0f && spheres[j].color_light.w < 1.1f){
+						hit=true;
+						break;
 					}
+
 				}
+				if(!hit) {
+					for (int j = 0; j < discs.length(); j ++) {
+						float newT=hitDisc(discs[j], shadowstart, sampleDir);
+					        if (newT < distanceSource && newT > 0.0f && discs[j].color_light.w < 1.1f) {
+						        hit = true;
+        						break;
+						}
+        				}
+				}
+				if (!hit && dot(normal, sampleDir) > 0.0) {
+     					shadowfac++;
+    				}
 			}
 		}
 	}
-	shadowfac = shadowfac/16; //dezelfde variable hergebruiken voor een ander nut! hoe efficient
+	for (int k = 0; k< discs.length(); k++) {
+		//here we go!!
+	}
+	shadowfac = shadowfac/(samples*max(numLight,1.0)); //dezelfde variable hergebruiken voor een ander nut! hoe efficient
 	//sourceLight=pixelC*vec3(selfLight);
 	brightness=max(dot(normal, lightDir), 0.05);
 

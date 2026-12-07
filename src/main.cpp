@@ -31,7 +31,8 @@ vector<DiscData> discs;
 const string ScenePath =
     "scenes/testscene.rtscene"; // this chooses what scene loads with a cool
                                 // sounding file extension
-                                // don't need to recompile for every tiny change
+                                // don't need to recompile for every tiny
+                                // change
 void loadScene(const string &filePath, vector<SphereData> &spheres,
                vector<DiscData> &discs) {
   ifstream file(filePath);
