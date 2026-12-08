@@ -14,7 +14,7 @@ God save your soul
 - [x] Shadows (Monte Carlo)
 - [x] Scene files
 - [x] Multiple light sources
-- [x] Cell Shading as option
+- [x] Cel Shading as option
 - [ ] Reflections, Materials
 - [ ] Procedural Textures
 - [ ] Mesh Loading (BVH)
@@ -23,12 +23,11 @@ God save your soul
 ## Image gallery
 
 
-| Rings interacting| just a shot i like |
+| Rings interacting | Just a shot I like |
 | :---: | :---: |
-| <img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/b12b0cad-82b3-4e86-a154-eeb216812e22" /> | <img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/5641873e-1af6-4e2c-abd2-0c539cd22470" /> |
+| ![Rings interacting](https://github.com/user-attachments/assets/b12b0cad-82b3-4e86-a154-eeb216812e22) | ![Just a shot I like](https://github.com/user-attachments/assets/5641873e-1af6-4e2c-abd2-0c539cd22470) |
 
-| Cell Shading | Just another cool shot |
+| Cel shading | Just another cool shot |
 | :---: | :---: |
-|<img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/c168b548-efd8-4b55-bb11-fe5939ed23bb" /> |<img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/64f43d9b-ceae-49d9-b524-0de9c9f1ba93" /> |
-
+| ![Cel shading](https://github.com/user-attachments/assets/c168b548-efd8-4b55-bb11-fe5939ed23bb) | ![Just another cool shot](https://github.com/user-attachments/assets/64f43d9b-ceae-49d9-b524-0de9c9f1ba93) |
 
