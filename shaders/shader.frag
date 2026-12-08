@@ -40,7 +40,7 @@ vec3 getDiscNormal(Disc d) {
 }
 
 
-bool celshading=true; //toggle this for cel shading on or off
+bool celshading=false; //toggle this for cel shading on or off
 
 float HitSphere(Sphere s, vec3 ro, vec3 rd){
 	vec3 center=s.center_radius.xyz;
@@ -209,7 +209,63 @@ void main() {
 		}
 	}
 	for (int k = 0; k< discs.length(); k++) {
-		//here we go!!
+		vec2 st = hitPos.xy / hitPos.z;
+    		float rnd = random(st);
+		vec3 crossed = vec3(0.0);
+		if(discs[k].color_light.w <= 1.1f) {
+			continue;
+		} else {
+			vec3 Dnormal = normalize(discs[k].dimensions_p.xyz);
+			if(abs(Dnormal).y > 0.85){
+				crossed=normalize(cross(Dnormal, vec3(1.0,0.0,0.0)));
+			}
+			else {
+				crossed=normalize(cross(Dnormal, vec3(0.0,1.0,0.0)));
+			}
+			vec3 bitangent = cross(Dnormal, crossed);
+			vec3 avgDir=vec3(0.0);
+			float avgDist=0.0f;
+
+			for (int s =0; s < samples; s++) {
+				bool hit=false;
+				float u=(float(s) + 0.5) /float(samples);
+				float r =sqrt(mix(discs[k].center_empty.w*discs[k].center_empty.w, discs[k].dimensions_p.w*discs[k].dimensions_p.w, u));
+				float theta = float(s) * 2.39996 + rnd * 6.28318;
+				vec3 targetPoint = discs[k].center_empty.xyz + (crossed * (cos(theta) * r)) + (bitangent * (sin(theta) * r));
+				vec3 sampleDir = normalize(targetPoint - shadowstart);
+				float sampleDist = length(targetPoint - shadowstart);
+				for (int j=0; j<spheres.length(); j++) {
+					float newT=HitSphere(spheres[j],shadowstart,sampleDir);
+					if (newT < sampleDist && newT > 0.0f && spheres[j].color_light.w < 1.1f){
+						hit=true;
+						break;
+					}
+
+				}
+				if(!hit) {
+					for (int j = 0; j < discs.length(); j ++) {
+						float newT=hitDisc(discs[j], shadowstart, sampleDir);
+					        if (newT < sampleDist && newT > 0.0f && discs[j].color_light.w < 1.1f) {
+						        hit = true;
+        						break;
+						}
+        				}
+				}
+				if (!hit && dot(normal, sampleDir) > 0.0) {
+     					shadowfac++;
+					avgDir+=sampleDir;
+					avgDist+=sampleDist;
+    				}
+
+			}
+			if(shadowfac>0.0){
+				avgDir = avgDir / max(1.0, shadowfac);
+				avgDist = avgDist / max(1.0, shadowfac);
+				avgDir=normalize(avgDir);
+				totalLight += CalcLight(discs[k].color_light.rgb*discs[k].color_light.w, normal, avgDir, avgDist, shadowfac / float(samples));
+			}
+			shadowfac=0.0f;
+		}
 	}
 
 	light=vec3(brightness*sourceLight.x,brightness*sourceLight.y,brightness*sourceLight.z);
