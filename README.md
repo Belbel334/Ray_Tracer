@@ -26,3 +26,9 @@ God save your soul
 | Rings interacting| just a shot i like |
 | :---: | :---: |
 | <img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/b12b0cad-82b3-4e86-a154-eeb216812e22" /> | <img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/5641873e-1af6-4e2c-abd2-0c539cd22470" /> |
+
+| Cell Shading | Just another cool shot |
+| :---: | :---: |
+|<img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/c168b548-efd8-4b55-bb11-fe5939ed23bb" /> |<img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/64f43d9b-ceae-49d9-b524-0de9c9f1ba93" /> |
+
+
