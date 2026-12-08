@@ -27,6 +27,19 @@ float random(vec2 st) {
     return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
 }
 
+vec3 getDiscNormal(Disc d) {
+    vec3 r = radians(d.dimensions_p.xyz);
+
+    vec3 n = vec3(0.0, 1.0, 0.0);
+
+    n = vec3(n.x, n.y * cos(r.x) - n.z * sin(r.x), n.y * sin(r.x) + n.z * cos(r.x));
+    n = vec3(n.x * cos(r.y) + n.z * sin(r.y), n.y, -n.x * sin(r.y) + n.z * cos(r.y));
+    n = vec3(n.x * cos(r.z) - n.y * sin(r.z), n.x * sin(r.z) + n.y * cos(r.z), n.z);
+
+    return normalize(n);
+}
+
+
 bool celshading=true; //toggle this for cel shading on or off
 
 float HitSphere(Sphere s, vec3 ro, vec3 rd){
@@ -74,13 +87,36 @@ float hitDisc(Disc d, vec3 ro, vec3 rd){
 	return -1.0f;
 }
 
+vec3 CalcLight(vec3 lightColor, vec3 normal, vec3 lightDir, float dist, float shadowfac){
+	float diff = dot(normal, lightDir);
+	float brightness = 0.0;
+	//sourceLight=pixelC*vec3(selfLight);
+	if(!celshading) {
+		brightness=max(diff, 0.05);
+	} else{
+		if (diff > 0.6){
+			brightness = 1.0;
+			shadowfac*=3;
+		} else if (diff > 0.2) {
+			brightness = 0.7;
+			shadowfac*=1.5;
+		}else{
+			brightness=0.10;
+			shadowfac*=1.10;
+		}
+	}
+
+	float atten = 1.0 / (1.0 + 0.08 * dist* dist);
+	return lightColor * brightness * shadowfac * atten;
+}
+
 void main() {
 	vec2 uv = (gl_FragCoord.xy * 2.0 - uResolution) / uResolution.y;
 	vec3 ro = uCameraPos; //ray origin
 	vec3 rd = normalize(uCameraFront+uv.x*uCameraRight+uv.y*uCameraUp); //ray direction
 	vec3 light = vec3(0.0f, 0.0f, 0.0f);
 	vec3 sourceLight=vec3(0.0f,0.0f,0.0f);
-	float brightness =0.0f;
+	float brightness =0.01f;
 	float selfLight=0.0f;
 	float highestL=-1e20;
 	vec3 normal;
@@ -91,10 +127,13 @@ void main() {
 	float shadowfac=0.0f;
 	vec3 pixelC = vec3(0.0f,0.0f,0.0f);
 	float closestT=1e20;
+	vec3 totalLight = vec3(0.01);
+	bool sphere=false;
 
 	for (int i=0; i<spheres.length(); i++) {
 		float t = HitSphere(spheres[i], ro, rd);
 		if (t>0.0 && t<closestT) {
+			sphere=true;
 			closestT=t;
 			pixelC=spheres[i].color_light.rgb;
 			light=vec3(spheres[i].color_light.w);
@@ -113,7 +152,10 @@ void main() {
 			sourceLight=pixelC*vec3(light);
 
 			hitPos= ro+rd*closestT;
-			normal=normalize(hitPos-discs[i].center_empty.xyz)+vec3(1.0);
+			normal=getDiscNormal(discs[i]);
+			if (dot(normal, rd) > 0.0) {
+           			normal = -normal;
+			}
 			lightDir=normalize(spheres[0].center_radius.xyz - hitPos);
 			shadowstart=hitPos+ normal * 0.001;
 
@@ -162,34 +204,18 @@ void main() {
      					shadowfac++;
     				}
 			}
+			totalLight += CalcLight(spheres[k].color_light.rgb, normal, lightDir, distanceSource, shadowfac / float(samples)*max(numLight,1.0));
+			shadowfac=0.0f;
 		}
 	}
 	for (int k = 0; k< discs.length(); k++) {
 		//here we go!!
 	}
-	shadowfac = shadowfac/(samples*max(numLight,1.0)); //dezelfde variable hergebruiken voor een ander nut! hoe efficient
-	//sourceLight=pixelC*vec3(selfLight);
-	if(!celshading) {
-		brightness=max(dot(normal, lightDir), 0.05);
-	} else{
-		float diff = dot(normal, lightDir);
-		if (diff > 0.6){
-			brightness = 1.0;
-			shadowfac*=3;
-		} else if (diff > 0.2) {
-			brightness = 0.7;
-			shadowfac*=1.5;
-		}else{
-			brightness=0.10;
-			shadowfac*=1.10;
-		}
-	}
 
 	light=vec3(brightness*sourceLight.x,brightness*sourceLight.y,brightness*sourceLight.z);
-	pixelC*=light;
-	pixelC*=shadowfac;
+	pixelC*=totalLight;
 	shadowfac=0.0f;
-	if (celshading && dot(normal, -rd) < 0.25) {
+	if (sphere && celshading && dot(normal, -rd) < 0.25) {
 		pixelC = vec3(0.0);
 	}
 	FragColor=vec4(pixelC, 1.0);
