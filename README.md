@@ -14,6 +14,7 @@ God save your soul
 - [x] Shadows (Monte Carlo)
 - [x] Scene files
 - [x] Multiple light sources
+- [x] Cell Shading as option
 - [ ] Reflections, Materials
 - [ ] Procedural Textures
 - [ ] Mesh Loading (BVH)

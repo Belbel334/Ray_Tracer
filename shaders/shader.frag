@@ -27,6 +27,8 @@ float random(vec2 st) {
     return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
 }
 
+bool celshading=true; //toggle this for cel shading on or off
+
 float HitSphere(Sphere s, vec3 ro, vec3 rd){
 	vec3 center=s.center_radius.xyz;
 	float radius=s.center_radius.w;
@@ -167,11 +169,28 @@ void main() {
 	}
 	shadowfac = shadowfac/(samples*max(numLight,1.0)); //dezelfde variable hergebruiken voor een ander nut! hoe efficient
 	//sourceLight=pixelC*vec3(selfLight);
-	brightness=max(dot(normal, lightDir), 0.05);
+	if(!celshading) {
+		brightness=max(dot(normal, lightDir), 0.05);
+	} else{
+		float diff = dot(normal, lightDir);
+		if (diff > 0.6){
+			brightness = 1.0;
+			shadowfac*=3;
+		} else if (diff > 0.2) {
+			brightness = 0.7;
+			shadowfac*=1.5;
+		}else{
+			brightness=0.10;
+			shadowfac*=1.10;
+		}
+	}
 
 	light=vec3(brightness*sourceLight.x,brightness*sourceLight.y,brightness*sourceLight.z);
 	pixelC*=light;
 	pixelC*=shadowfac;
 	shadowfac=0.0f;
+	if (celshading && dot(normal, -rd) < 0.25) {
+		pixelC = vec3(0.0);
+	}
 	FragColor=vec4(pixelC, 1.0);
 }
