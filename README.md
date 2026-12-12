@@ -6,7 +6,11 @@ Linux:
 Windows:  
 God save your soul
 
-<img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/20e263b0-4579-4246-a9e2-fc60e0cfdfaa" />
+***
+
+<img width="1920" height="1011" alt="render" src="https://github.com/user-attachments/assets/6f254aff-64d8-492b-823b-18639fb97947" />
+
+***
 
 ## Features & To-Do (for now)
 - [x] Ray-spheres and ray-discs
@@ -36,6 +40,7 @@ Scenes are loaded from custom `.rtscene` text files (arbitrary extension, I just
 * **`WASD` + Mouse:** Move and look around
 * **`P`:** Take a picture and render to `render.png`
 
+***
 
 ## Image gallery
 
