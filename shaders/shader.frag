@@ -61,7 +61,7 @@ vec3 getDiscNormal(Disc d) {
 }
 
 
-bool celshading=true; //toggle this for cel shading on or off
+bool celshading=false; //toggle this for cel shading on or off
 
 float HitSphere(Sphere s, vec3 ro, vec3 rd){
 	vec3 center=s.center_radius.xyz;
