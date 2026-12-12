@@ -15,10 +15,27 @@ God save your soul
 - [x] Scene files
 - [x] Multiple light sources
 - [x] Cel Shading as option
-- [ ] Reflections, Materials
-- [ ] Procedural Textures
+- [X] Reflections, Materials(ish)
+- [x] Procedural Textures
 - [ ] Mesh Loading (BVH)
 - [ ] Volumetric Fog/Clouds
+
+### Scene Files (`.rtscene`)
+Scenes are loaded from custom `.rtscene` text files (arbitrary extension, I just think it looks cool). You can pass a scene path in `src/main.cpp` or edit `scenes/testscene.rtscene`directly to tweak:
+
+* **Material:** secondary rgb + reflection, third rgb + roughness, texture type, scale, seed, id
+    - `M   r2 g2 b2 refl   r3 g3 b3 rough   texType texScale seed id`
+
+* **Sphere:** center, radius, base rgb + emission, material id, extra params
+    - `S   cx cy cz   radius   r g b emission   matId (and 3 unused fields that we don't pay much mind to around these parts)`
+
+* **Disc:** center, inner radius, rotation/orientation, outer radius, base rgb + emission, material id
+    - `D   cx cy cz   rIn   rotX rotY rotZ   rOut   r g b emission   matId (i'm not using the same joke twice)`
+
+### Controls
+* **`WASD` + Mouse:** Move and look around
+* **`P`:** Take a picture and render to `render.png`
+
 
 ## Image gallery
 

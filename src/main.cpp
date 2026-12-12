@@ -4,6 +4,7 @@
 #include <GLFW/glfw3.h>
 // clang-format on
 
+#include <algorithm>
 #include <fstream>
 #include <glm/glm.hpp>
 #include <sstream>
@@ -18,23 +19,34 @@ using namespace std;
 struct SphereData {
   float cx, cy, cz, radius;
   float r, g, b, lightStrength;
+  float texid, unused, unuse,
+      unus; // this was really the best i can think of if someone stumbles upon
+            // this and has a fix feel free to help
 };
 
 struct DiscData {
   float cx, cy, cz, e;
   float w, h, l, p;
   float r, g, b, lightStrength;
+  float texid, unused, unuse, unus;
+};
+
+struct MaterialData {
+  float r2, g2, b2, ref;
+  float r3, g3, b3, rough;
+  float type, scale, seed, texid;
 };
 
 vector<SphereData> spheres;
 vector<DiscData> discs;
+vector<MaterialData> mats;
 const string ScenePath =
-    "scenes/testscene.rtscene"; // this chooses what scene loads with a cool
-                                // sounding file extension
-                                // don't need to recompile for every tiny
-                                // change
+    "scenes/testscene.rtscene"; // this chooses what scene loads
+                                // with a cool sounding file
+                                // extension don't need to recompile
+                                // for every tiny change
 void loadScene(const string &filePath, vector<SphereData> &spheres,
-               vector<DiscData> &discs) {
+               vector<DiscData> &discs, vector<MaterialData> &mats) {
   ifstream file(filePath);
   if (!file.is_open()) {
     cout << "Failed to open scene file: " << filePath << endl;
@@ -50,16 +62,26 @@ void loadScene(const string &filePath, vector<SphereData> &spheres,
     if (type == 'S') {
       SphereData s{};
       iss >> s.cx >> s.cy >> s.cz >> s.radius >> s.r >> s.g >> s.b >>
-          s.lightStrength;
+          s.lightStrength >> s.texid >> s.unused >> s.unuse >> s.unuse;
       spheres.push_back(s);
     } else if (type == 'D') {
       DiscData d{};
       iss >> d.cx >> d.cy >> d.cz >> d.e >> d.w >> d.h >> d.l >> d.p >> d.r >>
-          d.g >> d.b >> d.lightStrength;
-      // cout << "added: " << d.cx << d.cy << " something" << endl;
+          d.g >> d.b >> d.lightStrength >> d.texid >> d.unused >> d.unuse >>
+          d.unus;
       discs.push_back(d);
+      // cout << "added: " << d.cx << d.cy << " something" << endl;
+    } else if (type == 'M') {
+      MaterialData m{};
+      iss >> m.r2 >> m.g2 >> m.b3 >> m.ref >> m.r3 >> m.g3 >> m.b3 >> m.rough >>
+          m.type >> m.scale >> m.seed >> m.texid;
+      mats.push_back(m);
     }
   }
+  sort(mats.begin(), mats.end(),
+       [](const MaterialData &a, const MaterialData &b) {
+         return a.texid < b.texid;
+       });
 }
 
 const char *fragmentShaderSourcePath = "shaders/shader.frag"; // paths to
@@ -163,7 +185,7 @@ void mouse_callback(GLFWwindow *window, double xposIn, double yposIn) {
   cameraFront = glm::normalize(front);
 }
 int main() {
-  loadScene(ScenePath, spheres, discs);
+  loadScene(ScenePath, spheres, discs, mats);
 
   glfwInit();
   glfwWindowHint(
@@ -239,6 +261,15 @@ GLuint Dssbo;
   glBufferData(GL_SHADER_STORAGE_BUFFER, discs.size() * sizeof(DiscData), discs.data(), GL_STATIC_DRAW);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, Dssbo);
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+
+  GLuint Mssbo;
+  glGenBuffers(2, &Mssbo);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, Mssbo);
+  glBufferData(GL_SHADER_STORAGE_BUFFER, mats.size() * sizeof(MaterialData), mats.data(), GL_STATIC_DRAW);
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, Mssbo);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+
+
   GLint success;
 GLchar infoLog[512];
 
