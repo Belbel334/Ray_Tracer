@@ -4,7 +4,11 @@ Requirements: **OpenGL 4.6 Core** and **CMAKE**
 Linux:  
 `./build.sh` to build and launch.  
 Windows:  
-God save your soul
+```bat
+cmake -B build
+cmake --build build --config Release --parallel
+.\build\Release\RayTracer.exe
+```
 
 ***
 
