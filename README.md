@@ -1,6 +1,6 @@
 # Ray_Tracer
 a simple ray_tracer written in C++ and GLSL  
-Requirements: **OpenGL 4.6 Core** and **CMAKE**   
+Requirements: **CMAKE**   
 Linux:  
 `./build.sh` to build and launch.  
 Windows:  
