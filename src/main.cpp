@@ -73,7 +73,7 @@ void loadScene(const string &filePath, vector<SphereData> &spheres,
       // cout << "added: " << d.cx << d.cy << " something" << endl;
     } else if (type == 'M') {
       MaterialData m{};
-      iss >> m.r2 >> m.g2 >> m.b3 >> m.ref >> m.r3 >> m.g3 >> m.b3 >> m.rough >>
+      iss >> m.r2 >> m.g2 >> m.b2 >> m.ref >> m.r3 >> m.g3 >> m.b3 >> m.rough >>
           m.type >> m.scale >> m.seed >> m.texid;
       mats.push_back(m);
     }
